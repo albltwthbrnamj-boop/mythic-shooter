@@ -6,6 +6,10 @@ on:
         default: v3.0-m3
 jobs:
   render:
+    strategy:
+      fail-fast: false
+      matrix:
+        map: [highlands, ruins, arena, wasteland]
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -24,6 +28,7 @@ jobs:
       - name: Capture
         run: |
           cd openfire
+          export CAPMAP=${{ matrix.map }}
           export VK_ICD_FILENAMES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1)
           mkdir -p ../shots
           timeout 420 xvfb-run -a -s "-screen 0 1280x720x24" ../Godot_v4.6-stable_linux.x86_64 --path . --rendering-driver vulkan --resolution 1280x720 res://tests/cap.tscn > ../shots/log.txt 2>&1 || true
@@ -32,5 +37,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: render
+          name: render-${{ matrix.map }}
           path: shots
