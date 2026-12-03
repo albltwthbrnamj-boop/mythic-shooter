@@ -11,7 +11,7 @@ jobs:
       matrix:
         map: [arena]
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
       - name: Install software Vulkan and Xvfb
         run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers xvfb libvulkan1 unzip
@@ -31,7 +31,7 @@ jobs:
           export CAPMAP=${{ matrix.map }}
           export VK_ICD_FILENAMES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1)
           mkdir -p ../shots
-          timeout 420 xvfb-run -a -s "-screen 0 1280x720x24" ../Godot_v4.6-stable_linux.x86_64 --path . --rendering-driver vulkan --resolution 1280x720 res://tests/cap.tscn > ../shots/log.txt 2>&1 || true
+          timeout 660 xvfb-run -a -s "-screen 0 1280x720x24" ../Godot_v4.6-stable_linux.x86_64 --path . --rendering-driver vulkan --resolution 1280x720 res://tests/cap.tscn > ../shots/log.txt 2>&1 || true
           find ~/.local/share/godot -name 'cap_*.png' -exec cp {} ../shots/ \;
           ls -l ../shots; tail -20 ../shots/log.txt
       - uses: actions/upload-artifact@v4
