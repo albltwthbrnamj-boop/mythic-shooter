@@ -1,0 +1,35 @@
+name: render-screenshots
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        default: v3.0-m3
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Install software Vulkan and Xvfb
+        run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers xvfb libvulkan1 unzip
+      - name: Fetch Godot
+        run: |
+          curl -sL -o g.zip https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
+          unzip -q g.zip; chmod +x Godot_v4.6-stable_linux.x86_64
+      - name: Fetch project source
+        run: |
+          curl -sL -o src.tgz "https://github.com/${{ github.repository }}/releases/download/${{ github.event.inputs.tag }}/mythic-src.tgz"
+          tar xzf src.tgz
+      - name: Import
+        run: cd openfire && ../Godot_v4.6-stable_linux.x86_64 --headless --path . --import || true
+      - name: Capture
+        run: |
+          cd openfire
+          export VK_ICD_FILENAMES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1)
+          xvfb-run -a -s "-screen 0 1280x720x24" ../Godot_v4.6-stable_linux.x86_64 --path . --rendering-driver vulkan --resolution 1280x720 res://tests/cap.tscn 2>&1 | tail -30
+          mkdir -p ../shots; find ~/.local/share/godot -name 'cap_*.png' -exec cp {} ../shots/ \;
+          ls -l ../shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: render
+          path: shots
