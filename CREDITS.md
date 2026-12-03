@@ -10,3 +10,4 @@ Mythic FPS 3D is built on open source work. All below are MIT licensed. Copyrigh
 Mythic weapon glow, red-visor bot marks, touch controls and Arabic UI are original to this project.
 
 MIT License text: https://opensource.org/licenses/MIT
+- Noto Kufi Arabic (https://fonts.google.com/noto), SIL Open Font License 1.1.
