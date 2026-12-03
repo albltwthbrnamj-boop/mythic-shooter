@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        map: [arena, highlands]
+        map: [arena]
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
